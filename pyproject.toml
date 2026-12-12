@@ -1,0 +1,13 @@
+[project]
+name = "graphrag-vs-vector-eval"
+version = "0.0.1"
+description = "Does GraphRAG actually beat production vector search on a real corpus once the comparison is fair?"
+requires-python = ">=3.10"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
