@@ -1,0 +1,6 @@
+services:
+  - type: web
+    runtime: static
+    name: graphrag-vs-vector-eval
+    buildCommand: echo "static"
+    staticPublishPath: ./site

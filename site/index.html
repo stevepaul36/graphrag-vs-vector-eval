@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph-Based Retrieval vs Vector Search: A Fair Comparison · Allwin Steve Paul J</title>
+<meta name="description" content="Does GraphRAG actually beat production vector search on a real corpus once the comparison is fair?">
+<style>
+:root{--ink:#1b1d22;--muted:#5d6470;--line:#e3e5ea;--bg:#fbfbf9;--card:#fff;--accent:#1f5fbf;--accent-soft:#eaf1fb;--tag:#f1f2f4}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid var(--line);background:#fff}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+header.top .brand{font-weight:650;color:var(--ink)}
+header.top nav a{margin-left:20px;color:var(--muted);font-size:14px}
+.hero{padding:64px 0 40px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted);font-weight:600}
+h1{font-size:40px;line-height:1.15;margin:10px 0 14px;letter-spacing:-.02em}
+h2{font-size:22px;margin:48px 0 14px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 6px}
+.lede{font-size:19px;color:#383c44;max-width:720px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--tag);font-size:13px;color:#3b3f47;margin:0 6px 6px 0}
+.status{background:#fff4dc;color:#7a5200}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:#c9d3e3;box-shadow:0 4px 18px rgba(20,40,80,.06)}
+.card p{color:var(--muted);font-size:15px;margin:6px 0 14px;flex:1}
+.card .links a{font-size:14px;margin-right:14px;font-weight:550}
+.num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;font-weight:600}
+.btn{display:inline-block;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:550;font-size:14px;margin:0 8px 8px 0}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{text-decoration:none;border-color:#b9c3d3}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:13px}
+ol.ms{padding-left:20px}ol.ms li{margin:6px 0}
+.note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:56px;padding:20px 0 48px}
+.exp{margin:0 0 18px}.exp .when{color:var(--muted);font-size:14px}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+@media (max-width:640px){h1{font-size:30px}.hero{padding:40px 0 24px}header.top nav a{margin-left:12px}}
+</style></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="https://allwin-portfolio.onrender.com">Allwin Steve Paul J</a>
+<nav><a href="https://allwin-portfolio.onrender.com#projects">All projects</a><a href="https://github.com/stevepaul36/graphrag-vs-vector-eval">GitHub</a></nav></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">Project 02 · Enterprise search · Evaluation</div>
+<h1>Graph-Based Retrieval vs Vector Search: A Fair Comparison</h1>
+<p class="lede">Does GraphRAG actually beat production vector search on a real corpus once the comparison is fair?</p>
+<span class="pill status">Status: architecture done · build in progress</span>
+<div style="margin-top:18px"><a class="btn primary" href="https://github.com/stevepaul36/graphrag-vs-vector-eval">View code on GitHub</a><a class="btn" href="https://github.com/stevepaul36/graphrag-vs-vector-eval/blob/main/docs/GUIDEBOOK.md">Read the guidebook</a></div>
+</section>
+<h2>The problem</h2><p>GraphRAG papers report big wins on public benchmarks, but a knowledge graph is the most expensive retrieval component to build and keep fresh. A company needs to know whether the gain survives on its own corpus — and comparisons are easy to rig by accident (e.g. one side gets a reranker, the other doesn&#x27;t).</p>
+<h2>What I'm building</h2><p>Build a HippoRAG-2-style graph retriever and a strong vector baseline over the same corpus, change one component at a time (reranker, chunking, embedding model), judge every retrieved passage with a calibrated LLM judge, and test differences for significance.</p>
+<h2>Architecture</h2><pre class="mermaid">flowchart LR
+  C[(Corpus&lt;br/&gt;~100K passages)] --&gt; E1[Embed + index&lt;br/&gt;vector baseline]
+  C --&gt; K[OpenIE triples&lt;br/&gt;LLM extraction]
+  K --&gt; G[(Knowledge graph)]
+  G --&gt; P[Personalized PageRank&lt;br/&gt;HippoRAG-2 style]
+  Q[Questions] --&gt; E1
+  Q --&gt; P
+  E1 --&gt; RR[Shared reranker]
+  P --&gt; RR
+  RR --&gt; J[LLM relevance judge&lt;br/&gt;+ human audit sample]
+  J --&gt; S[MAP · nDCG@10 · Recall&lt;br/&gt;paired bootstrap / permutation]</pre>
+<h2>Components</h2><div class="panel" style="padding:4px 8px"><table><tr><td><b>Corpus loader</b></td><td>Chunk a public enterprise-like corpus; keep stable passage IDs.</td></tr><tr><td><b>Vector baseline</b></td><td>Dense (bge/e5) + BM25 hybrid, the realistic production setup.</td></tr><tr><td><b>Graph retriever</b></td><td>LLM triple extraction → entity graph → personalized PageRank to passages.</td></tr><tr><td><b>Matched reranker</b></td><td>Same cross-encoder on both arms so the comparison is apples to apples.</td></tr><tr><td><b>Judge + stats</b></td><td>Pool top-k from both systems, judge each passage once, paired significance tests.</td></tr></table></div>
+<h2>Data</h2><ul><li>Public enterprise-style corpora: BEIR subsets (FiQA, TREC-COVID), the Enron email corpus, or a company wiki dump (e.g. GitLab handbook).</li><li>~150 real-style user questions; a human-labelled subset to calibrate the LLM judge.</li></ul>
+<h2>How it's measured</h2><ul><li>MAP, nDCG@10, Recall@k on pooled judgments</li><li>Judge–human agreement (Cohen&#x27;s kappa)</li><li>Graph build cost (tokens, $, hours) and query latency</li><li>Significance: paired bootstrap 95% CI</li></ul>
+<h2>Roadmap</h2><ol class="ms"><li>Corpus + question set + vector/BM25 baseline</li><li>Graph construction pipeline with cost logging</li><li>Pooled LLM judging + human calibration sample</li><li>Ablations one component at a time</li><li>Cost/benefit report and recommendation page</li></ol>
+<h2>Stack</h2><p><span class="pill">Python</span><span class="pill">HippoRAG/own implementation</span><span class="pill">NetworkX</span><span class="pill">igraph</span><span class="pill">bge/e5 embeddings</span><span class="pill">BM25 (Pyserini)</span><span class="pill">cross-encoder reranker</span><span class="pill">LLM judge</span></p>
+<h2>Why me</h2><p>Directly reuses my LLM-as-judge and confidence-interval tooling from the Multimodal LLM Benchmark Suite, plus my Elasticsearch hybrid ranking experience.</p>
+<p class="note">Independent re-implementation by Allwin Steve Paul J, built on public data only. Inspired by the public abstract of University of Toronto MScAC project 1556 (partner: Mash). Not affiliated with or endorsed by Mash or the original project team; no results from the original project are reproduced or claimed here.</p>
+</main>
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</body></html>
