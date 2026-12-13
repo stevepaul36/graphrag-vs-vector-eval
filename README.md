@@ -6,11 +6,16 @@
 **Guidebook:** [docs/GUIDEBOOK.md](docs/GUIDEBOOK.md)
 **Status:** architecture and plan done; implementation in progress.
 
-## Problem
-GraphRAG papers report big wins on public benchmarks, but a knowledge graph is the most expensive retrieval component to build and keep fresh. A company needs to know whether the gain survives on its own corpus — and comparisons are easy to rig by accident (e.g. one side gets a reranker, the other doesn't).
+## What this project is
+GraphRAG builds a knowledge graph (entities and how they relate) over a document collection and searches the graph instead of only comparing text embeddings. Papers report big gains, but graphs are expensive to build and keep up to date. A company needs to know whether the gain is real on its kind of data and whether the comparison was fair. A common mistake is giving one system a reranker and not the other. This project builds both systems on the same corpus, changes one component at a time, and tests whether the differences are statistically significant.
 
-## Goal
-Build a HippoRAG-2-style graph retriever and a strong vector baseline over the same corpus, change one component at a time (reranker, chunking, embedding model), judge every retrieved passage with a calibrated LLM judge, and test differences for significance.
+## How my version differs from the original
+The original compared against one company's production search on its private corpus. Mine uses an open multi-hop news corpus, includes the graph build cost ($, tokens, minutes) in the verdict, and publishes the full ablation table.
+
+## Plan
+A vs B with the matched reranker is the headline. Run once without the reranker to show how an unfair comparison flips the conclusion.
+
+**First deliverable (MVP):** MAP / nDCG@10 / Recall@10 for A and B, with and without the matched reranker, with CIs and graph build time.
 
 ## Repository layout
 ```
@@ -29,4 +34,4 @@ pip install -e .
 ```
 
 ## Attribution
-Independent re-implementation by Allwin Steve Paul J, using public data only. Inspired by the public abstract of University of Toronto MScAC project 1556 (partner: Mash). Not affiliated with or endorsed by Mash or the original project team.
+Independent project by Allwin Steve Paul J on different open data. Inspired by the public abstract of University of Toronto MScAC project 1556 (partner: Mash). Not affiliated with or endorsed by Mash or the original project team.
